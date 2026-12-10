@@ -5,12 +5,19 @@
 import { createElement, Fragment, useSyncExternalStore, type ReactNode } from 'react'
 import type { CostumeItem, PortraitItem, PoseGroup, PoseItem } from '@/types/gallery'
 
-export const LANGS = ['zh', 'en', 'th'] as const
+export const LANGS = ['ja', 'zh', 'en', 'th'] as const
 export type Lang = (typeof LANGS)[number]
-export const DEFAULT_LANG: Lang = 'zh'
+export const DEFAULT_LANG: Lang = 'ja'
 export const LANG_STORAGE_KEY = 'ai-pose-gallery-lang'
-export const LANG_LABELS: Record<Lang, string> = { zh: '中文', en: 'English', th: 'ไทย' }
-const HTML_LANG: Record<Lang, string> = { zh: 'zh-CN', en: 'en', th: 'th' }
+export const LANG_LABELS: Record<Lang, string> = { ja: '日本語', zh: '中文', en: 'English', th: 'ไทย' }
+const HTML_LANG: Record<Lang, string> = { ja: 'ja', zh: 'zh-CN', en: 'en', th: 'th' }
+/** 数据标签（姿势名、服装名、词条）所用的语言目录；日文界面沿用英文数据标签。 */
+const DATA_LANG: Record<Exclude<Lang, 'zh'>, string> = { ja: 'en', en: 'en', th: 'th' }
+const UI_LOCALES: Record<Exclude<Lang, 'zh'>, () => Promise<{ default: Dict }>> = {
+  ja: () => import('./locales/ja'),
+  en: () => import('./locales/en'),
+  th: () => import('./locales/th'),
+}
 
 type Dict = Record<string, string>
 export interface DataLabels {
@@ -65,10 +72,10 @@ async function loadJson(url: string): Promise<Dict> {
 async function loadResources(lang: Lang): Promise<Pick<State, 'ui' | 'data'>> {
   if (lang === 'zh') return { ui: {}, data: EMPTY }
   const [ui, poses, costumes, terms] = await Promise.all([
-    (lang === 'en' ? import('./locales/en') : import('./locales/th')).then((m) => m.default as Dict),
-    loadJson(`/data/i18n/${lang}/poses.json`),
-    loadJson(`/data/i18n/${lang}/costumes.json`),
-    loadJson(`/data/i18n/${lang}/terms.json`),
+    UI_LOCALES[lang]().then((m) => m.default),
+    loadJson(`/data/i18n/${DATA_LANG[lang]}/poses.json`),
+    loadJson(`/data/i18n/${DATA_LANG[lang]}/costumes.json`),
+    loadJson(`/data/i18n/${DATA_LANG[lang]}/terms.json`),
   ])
   return { ui, data: { poses, costumes, terms } }
 }
@@ -79,9 +86,9 @@ function apply(lang: Lang, res: Pick<State, 'ui' | 'data'>) {
   listeners.forEach((fn) => fn())
 }
 
-/** 启动时调用：读取已保存的语言，否则按浏览器语言选择；中文无需加载任何资源。 */
+/** 启动时调用：读取已保存的语言，否则使用默认语言（日文）；中文无需加载任何资源。 */
 export async function initI18n(): Promise<void> {
-  const lang = storedLang() ?? detectLang(typeof navigator === 'undefined' ? [] : navigator.languages || [navigator.language])
+  const lang = storedLang() ?? DEFAULT_LANG
   if (lang !== 'zh') apply(lang, await loadResources(lang))
 }
 

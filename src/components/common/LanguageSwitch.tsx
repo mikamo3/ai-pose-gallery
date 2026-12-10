@@ -34,6 +34,15 @@ function FlagGB() {
   )
 }
 
+function FlagJP() {
+  return (
+    <svg viewBox="0 0 30 20" aria-hidden="true" className="h-full w-full">
+      <rect width="30" height="20" fill="#fff" />
+      <circle cx="15" cy="10" r="6" fill="#bc002d" />
+    </svg>
+  )
+}
+
 function FlagTH() {
   return (
     <svg viewBox="0 0 30 20" aria-hidden="true" className="h-full w-full">
@@ -44,7 +53,7 @@ function FlagTH() {
   )
 }
 
-const FLAGS: Record<Lang, () => React.JSX.Element> = { zh: FlagCN, en: FlagGB, th: FlagTH }
+const FLAGS: Record<Lang, () => React.JSX.Element> = { ja: FlagJP, zh: FlagCN, en: FlagGB, th: FlagTH }
 
 function FlagBox({ lang }: { lang: Lang }) {
   const Flag = FLAGS[lang]
@@ -55,7 +64,7 @@ function FlagBox({ lang }: { lang: Lang }) {
   )
 }
 
-/** 窄屏：只显示当前语言的国旗，点击展开三种语言 */
+/** 窄屏：只显示当前语言的国旗，点击展开所有语言 */
 export function LanguageMenu({ className }: { className?: string }) {
   const lang = useLang()
   return (
@@ -63,7 +72,7 @@ export function LanguageMenu({ className }: { className?: string }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`Language / 语言 / ภาษา: ${LANG_LABELS[lang]}`}
+          aria-label={`Language / 言語 / 语言 / ภาษา: ${LANG_LABELS[lang]}`}
           className={cn('flex size-8 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring', className)}
         >
           <FlagBox lang={lang} />
@@ -85,7 +94,7 @@ export function LanguageMenu({ className }: { className?: string }) {
 export function LanguageSwitch({ className }: { className?: string }) {
   const lang = useLang()
   return (
-    <div role="group" aria-label="Language / 语言 / ภาษา" className={cn('flex items-center gap-0.5 rounded-lg p-0.5', className)}>
+    <div role="group" aria-label="Language / 言語 / 语言 / ภาษา" className={cn('flex items-center gap-0.5 rounded-lg p-0.5', className)}>
       {LANGS.map((value) => {
         const active = value === lang
         return (
